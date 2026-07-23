@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Счётчик мантр</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #e94560;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .title {
+            font-size: 1.2rem;
+            color: #e0e0e0;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            opacity: 0.7;
+        }
+
+        .counter-display {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            background: radial-gradient(circle at 30% 30%, rgba(233,69,96,0.15), transparent 70%);
+        }
+
+        .counter-display:active {
+            transform: scale(0.97);
+        }
+
+        .counter-display::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 3px solid rgba(233,69,96,0.3);
+            animation: pulse-ring 3s ease-in-out infinite;
+        }
+
+        .counter-display::after {
+            content: '';
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            border: 1px solid rgba(233,69,96,0.15);
+        }
+
+        @keyframes pulse-ring {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.03); opacity: 0.6; }
+        }
+
+        .counter-number {
+            font-size: 5rem;
+            font-weight: 200;
+            color: #e94560;
+            line-height: 1;
+            text-shadow: 0 0 40px rgba(233,69,96,0.4);
+            transition: all 0.15s ease;
+        }
+
+        .counter-number.bump {
+            transform: scale(1.15);
+            text-shadow: 0 0 60px rgba(233,69,96,0.8);
+        }
+
+        .counter-label {
+            font-size: 0.9rem;
+            color: rgba(224,224,224,0.5);
+            margin-top: 8px;
+            letter-spacing: 2px;
+        }
+
+        .tap-hint {
+            position: absolute;
+            bottom: 30px;
+            font-size: 0.75rem;
+            color: rgba(224,224,224,0.3);
+            letter-spacing: 2px;
+            animation: fade-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes fade-pulse {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.5; }
+        }
+
+        .controls {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: 1px solid rgba(233,69,96,0.4);
+            background: rgba(233,69,96,0.08);
+            color: #e94560;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 1px;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            background: rgba(233,69,96,0.2);
+            border-color: rgba(233,69,96,0.7);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-secondary {
+            border-color: rgba(224,224,224,0.2);
+            color: rgba(224,224,224,0.6);
+            background: rgba(255,255,255,0.03);
+        }
+
+        .btn-secondary:hover {
+            border-color: rgba(224,224,224,0.4);
+            color: rgba(224,224,224,0.9);
+            background: rgba(255,255,255,0.08);
+        }
+
+        .target-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .target-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .target-input {
+            width: 100px;
+            padding: 8px 12px;
+            border: 1px solid rgba(233,69,96,0.3);
+            background: rgba(0,0,0,0.2);
+            color: #e94560;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .target-input:focus {
+            border-color: rgba(233,69,96,0.7);
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(233,69,96,0.3);
+        }
+
+        .progress-text {
+            font-size: 0.75rem;
+            color: rgba(224,224,224,0.4);
+            margin-top: 4px;
+        }
+
+        .celebration {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+
+        .celebration.active {
+            display: block;
+        }
+
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #e94560;
+            border-radius: 50%;
+            animation: particle-fly 1s ease-out forwards;
+        }
+
+        @keyframes particle-fly {
+            0% { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+        }
+
+        .history {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(26,26,46,0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(233,69,96,0.1);
+            padding: 16px 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 50;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+
+        .history.open {
+            transform: translateY(0);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .history-title {
+            font-size: 0.9rem;
+            color: #e0e0e0;
+            letter-spacing: 2px;
+        }
+
+        .history-close {
+            background: none;
+            border: none;
+            color: rgba(224,224,224,0.5);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .history-item-date {
+            color: rgba(224,224,224,0.4);
+        }
+
+        .history-item-count {
+            color: #e94560;
+            font-weight: 500;
+        }
+
+        .history-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(233,69,96,0.15);
+            border: 1px solid rgba(233,69,96,0.3);
+            color: #e94560;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            z-index: 40;
+        }
+
+        .history-toggle:hover {
+            background: rgba(233,69,96,0.3);
+        }
+
+        .vibrate {
+            animation: vibrate 0.3s ease;
+        }
+
+        @keyframes vibrate {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+
+        @media (max-width: 400px) {
+            .counter-display {
+                width: 240px;
+                height: 240px;
+            }
+            .counter-number {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">Счётчик мантр</div>
+
+        <div class="counter-display" id="counterDisplay">
+            <div class="counter-number" id="counterNumber">0</div>
+            <div class="counter-label">мантр</div>
+            <div class="tap-hint">НАЖМИТЕ ДЛЯ СЧЁТА</div>
+        </div>
+
+        <div class="target-section">
+            <div class="target-input-wrapper">
+                <span style="color: rgba(224,224,224,0.4); font-size: 0.85rem;">Цель:</span>
+                <input type="number" class="target-input" id="targetInput" value="108" min="1">
+                <span style="color: rgba(224,224,224,0.4); font-size: 0.85rem;">мантр</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-text" id="progressText">0 / 108</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-secondary" id="undoBtn">−1</button>
+            <button class="btn" id="resetBtn">Сбросить</button>
+            <button class="btn btn-secondary" id="saveBtn">Сохранить</button>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration"></div>
+
+    <button class="history-toggle" id="historyToggle" title="История">📿</button>
+
+    <div class="history" id="historyPanel">
+        <div class="history-header">
+            <span class="history-title">ИСТОРИЯ</span>
+            <button class="history-close" id="historyClose">×</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+    </div>
+
+    <script>
+        const counterDisplay = document.getElementById('counterDisplay');
+        const counterNumber = document.getElementById('counterNumber');
+        const targetInput = document.getElementById('targetInput');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const undoBtn = document.getElementById('undoBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const celebration = document.getElementById('celebration');
+        const historyToggle = document.getElementById('historyToggle');
+        const historyPanel = document.getElementById('historyPanel');
+        const historyClose = document.getElementById('historyClose');
+        const historyList = document.getElementById('historyList');
+
+        let count = parseInt(localStorage.getItem('mantraCount')) || 0;
+        let target = parseInt(localStorage.getItem('mantraTarget')) || 108;
+        let history = JSON.parse(localStorage.getItem('mantraHistory')) || [];
+        let lastCelebrated = 0;
+
+        targetInput.value = target;
+        updateDisplay();
+        renderHistory();
+
+        function updateDisplay() {
+            counterNumber.textContent = count;
+            const pct = Math.min((count / target) * 100, 100);
+            progressFill.style.width = pct + '%';
+            progressText.textContent = count + ' / ' + target;
+
+            if (count >= target && count > lastCelebrated) {
+                lastCelebrated = count;
+                triggerCelebration();
+            }
+
+            localStorage.setItem('mantraCount', count);
+        }
+
+        function increment() {
+            count++;
+            counterNumber.classList.add('bump');
+            setTimeout(() => counterNumber.classList.remove('bump'), 150);
+
+            if (navigator.vibrate) navigator.vibrate(30);
+            updateDisplay();
+        }
+
+        function decrement() {
+            if (count > 0) {
+                count--;
+                updateDisplay();
+            }
+        }
+
+        function reset() {
+            if (confirm('Сбросить счётчик?')) {
+                count = 0;
+                lastCelebrated = 0;
+                updateDisplay();
+            }
+        }
+
+        function saveSession() {
+            if (count === 0) return;
+            const now = new Date();
+            const entry = {
+                date: now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}),
+                count: count
+            };
+            history.unshift(entry);
+            if (history.length > 50) history = history.slice(0, 50);
+            localStorage.setItem('mantraHistory', JSON.stringify(history));
+            renderHistory();
+
+            count = 0;
+            lastCelebrated = 0;
+            updateDisplay();
+
+            if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
+        }
+
+        function renderHistory() {
+            if (history.length === 0) {
+                historyList.innerHTML = '<div style="color: rgba(224,224,224,0.3); text-align: center; padding: 20px;">Нет сохранённых сессий</div>';
+                return;
+            }
+            historyList.innerHTML = history.map(item => `
+                <div class="history-item">
+                    <span class="history-item-date">${item.date}</span>
+                    <span class="history-item-count">${item.count} мантр</span>
+                </div>
+            `).join('');
+        }
+
+        function triggerCelebration() {
+            celebration.innerHTML = '';
+            celebration.classList.add('active');
+
+            const colors = ['#e94560', '#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff'];
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = '50%';
+                p.style.top = '40%';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                const angle = (Math.PI * 2 * i) / 30;
+                const dist = 100 + Math.random() * 200;
+                p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+                p.style.animationDelay = Math.random() * 0.3 + 's';
+                celebration.appendChild(p);
+            }
+
+            if (navigator.vibrate) navigator.vibrate([50, 30, 50, 30, 100]);
+
+            setTimeout(() => celebration.classList.remove('active'), 1500);
+        }
+
+        counterDisplay.addEventListener('click', increment);
+        counterDisplay.addEventListener('touchstart', (e) => { e.preventDefault(); increment(); });
+        undoBtn.addEventListener('click', decrement);
+        resetBtn.addEventListener('click', reset);
+        saveBtn.addEventListener('click', saveSession);
+
+        targetInput.addEventListener('change', () => {
+            target = parseInt(targetInput.value) || 108;
+            localStorage.setItem('mantraTarget', target);
+            lastCelebrated = 0;
+            updateDisplay();
+        });
+
+        historyToggle.addEventListener('click', () => historyPanel.classList.toggle('open'));
+        historyClose.addEventListener('click', () => historyPanel.classList.remove('open'));
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                increment();
+            }
+            if (e.code === 'Backspace') {
+                e.preventDefault();
+                decrement();
+            }
+        });
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(console.error);
+        }
+    </script>
+</body>
+</html>
